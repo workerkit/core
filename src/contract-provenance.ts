@@ -2,6 +2,6 @@
 export const backendContractProvenance = {
   "sourceRepository": "workerkit-backend",
   "contractVersion": "1.0.0",
-  "sourceRevision": "f8dd68c76c3d060e88088f9a07f775df4e44d875",
-  "contentHash": "d94b056717df77161a7d66269777838a4e45d7426995b4545753f7e836b294ef"
+  "sourceRevision": "91942bd00708da256fbf64215db7850251adc832",
+  "contentHash": "f55c3e64964f5b18af93332706f68217fe637e43cef1671859ba96005ce988b2"
 } as const;

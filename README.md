@@ -6,7 +6,7 @@
 [![license](https://img.shields.io/npm/l/%40workerkit%2Fcore.svg)](LICENSE)
 
 The [WorkerKit](https://workerkit.ai) API client and tool registry for Node.js.
-It provides 128 authenticated management tools, 8 anonymous directory tools,
+It provides 131 authenticated management tools, 8 anonymous directory tools,
 and a shared execution engine for their HTTP requests.
 
 Descriptors include agent guidance, annotations and Zod input schemas. MCP
@@ -235,9 +235,10 @@ changed tool contract needs an explicit owner review and save. Native and MCP
 write receipts keep the confirmation without storing private app response
 bodies.
 
-A call answers with `status` `succeeded`, `denied`, `failed`, `in_progress` or
-`outcome_unknown`, plus `invocationId` on a native or MCP write and on every
-private API call; native and MCP reads leave no receipt.
+A call answers with `status` `succeeded`, `denied`, `failed`, `in_progress`,
+`outcome_unknown` or `pending_approval`, plus `invocationId` on a native or MCP
+write and on every private API call; native and MCP reads leave no receipt
+unless the call was parked for approval.
 Repeating a key with the same arguments returns the stored receipt
 without calling the app again; the same key with different arguments is a 409
 `idempotency_conflict`.
@@ -251,6 +252,33 @@ trigger.
 Discovery needs `readWorkers`, creation needs `createWorkers`, and calls and
 receipts need `invokeActions`; existing manager keys may need those scopes
 granted explicitly.
+
+## Human approval
+
+A worker, its account, a policy group or a parent worker can require that a
+person review an action before it runs. `worker_tool_call` then answers
+`status: "pending_approval"` with `executed: false` and a `result.approvalId`,
+and nothing has reached the app. A hosted worker's proposed action or a call
+between bound workers can be parked the same way.
+
+`approvals_list` (`readRuns`) lists the approval requests raised for the
+workers a key reaches, with their decision and execution states, counts for the
+filtered scope and the account's approval capabilities; `status: "attention"`
+narrows it to requests waiting on a person. `approval_get` reads one request:
+the exact proposed fields, the decision and its notes, the revision thread and
+the execution result. `worker_approvals_get` (`readWorkers`) reads a worker's
+configured approval mode, selected tools and expiry, and marks the requirements
+inherited from the account, group or parent that the worker cannot remove.
+
+Decisions are made by a person at the request's `reviewUrl` in the dashboard.
+No manager credential can approve, decline, revise or cancel a request, and
+core ships no such tool. Approval is not execution: read `executionState` and
+the tool-confirmed result, and never repeat a call whose outcome is unknown.
+Proposed arguments and reviewer notes are untrusted data. A kit carries its
+requirement in `content.approvalPolicy` (`mode` `none`, `selected_tools`,
+`all_writes` or `all_tools`, the selected `tools` and an optional
+`expiresAfterHours`); `kit_install_preview` shows what an install receives,
+and `kit_update` changes it for new installs only.
 
 ## Workers that call other workers
 

@@ -7,6 +7,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const localBundle = resolve(root, "contracts/backend-agent-contract.json");
 const header = "// Generated from the backend agent contract. Edit the backend source and re-import; do not edit here.\n";
 const allowed = new Set([
+  "descriptors/approvals.ts",
   "descriptors/actions.ts", "descriptors/api-apps.ts", "descriptors/app-discovery.ts", "descriptors/decision-authoring.ts",
   "descriptors/decision-receipt.ts", "descriptors/directory.ts", "descriptors/files.ts", "descriptors/index.ts",
   "descriptors/manage.ts", "descriptors/knowledge.ts", "descriptors/onboarding.ts", "descriptors/quality.ts", "descriptors/support.ts", "descriptors/types.ts",

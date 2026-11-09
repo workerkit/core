@@ -11,7 +11,7 @@ import {
   type ToolDescriptor,
 } from "../src/index.js";
 
-// The wire contract, pinned per descriptor: for all 136 tools, executeTool
+// The wire contract, pinned per descriptor: for all 139 tools, executeTool
 // against a recording fake client must produce exactly the {method, path,
 // query/opts, body} the live server produces today. Expected values are
 // derived from the server suite's manage-tools/directory tests so the two
@@ -68,12 +68,12 @@ const OPERATOR_ID = "6e6f6f70-0000-4000-8000-000000000001";
 const RESOURCE_ID = "6e6f6f70-0000-4000-8000-000000000002";
 
 describe("registry", () => {
-  it("ships exactly 128 manager + 8 anonymous descriptors, names unique, byName agrees", () => {
-    expect(manageDescriptors).toHaveLength(128);
+  it("ships exactly 131 manager + 8 anonymous descriptors, names unique, byName agrees", () => {
+    expect(manageDescriptors).toHaveLength(131);
     expect(directoryDescriptors).toHaveLength(8);
-    expect(allDescriptors).toHaveLength(136);
+    expect(allDescriptors).toHaveLength(139);
     const names = allDescriptors.map((x) => x.name);
-    expect(new Set(names).size).toBe(136);
+    expect(new Set(names).size).toBe(139);
     for (const descriptor of allDescriptors) {
       expect(byName(descriptor.name)).toBe(descriptor);
     }
@@ -82,7 +82,7 @@ describe("registry", () => {
     for (const descriptor of directoryDescriptors) expect(descriptor.auth).toBe("anonymous");
   });
 
-  it("pins {auth, method} for every one of the 136 descriptors", () => {
+  it("pins {auth, method} for every one of the 139 descriptors", () => {
     // The full name → auth/method table. A new/renamed tool or a changed verb
     // must show up here explicitly — no descriptor ships with an unpinned method.
     expect(
@@ -103,6 +103,7 @@ describe("registry", () => {
         "action_worker_create manager post",
         "worker_tools manager get",
         "worker_quality_get manager get",
+        "approvals_list manager get", "approval_get manager get", "worker_approvals_get manager get",
         "knowledge_timeline manager post",
         "knowledge_timeline_status manager put",
         "knowledge_timeline_enable manager put",
@@ -1115,10 +1116,11 @@ describe("kit authoring wire contract (the publishKits lane + the permissions re
   });
 
   it("kit_update PATCHes and kit_replace PUTs the slug route, both without kitRef in the body", async () => {
-    const u = await run(d("kit_update"), { kitRef: "my-kit", name: "Renamed", contactAllowAll: false }, "t");
+    const approvalPolicy = { mode: "selected_tools", tools: ["slack_send_dm"], expiresAfterHours: 48 };
+    const u = await run(d("kit_update"), { kitRef: "my-kit", name: "Renamed", contactAllowAll: false, approvalPolicy }, "t");
     expect(u.method).toBe("patch");
     expect(u.path).toBe("/api/manage/kits/my-kit");
-    expect(wireBody(u.opts.body)).toEqual({ name: "Renamed", contactAllowAll: false });
+    expect(wireBody(u.opts.body)).toEqual({ name: "Renamed", contactAllowAll: false, approvalPolicy });
 
     const r = await run(d("kit_replace"), { kitRef: "my-kit", ...body }, "t");
     expect(r.method).toBe("put");

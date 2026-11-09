@@ -6,6 +6,17 @@ and the package adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.26] - 2026-11-09
+
+### Added
+
+- Human approval reads. `approvals_list` lists the approval requests raised for the workers a key reaches, with their decision and execution states, counts for the filtered scope and the account's approval capabilities; `approval_get` reads one request's exact proposed fields, decision notes, revision thread and execution result. Both need `readRuns`. `worker_approvals_get` (`readWorkers`) reads a worker's configured approval mode, selected tools and expiry and marks the requirements it inherits from the account, a policy group or a parent worker. Decisions stay with a person in the dashboard: core ships no approve, decline, revise or cancel tool. The workers profile serves 129 tools and the decision profile 28.
+- `kit_update` accepts `approvalPolicy` with `mode`, `tools` and an optional `expiresAfterHours` to set the human-review requirement new installs receive; the kit `content` guidance documents the same field for `kit_validate`, `kit_publish` and `kit_replace`, and `kit_install_preview` reports the installed `approvalPolicy`.
+
+### Changed
+
+- `worker_tool_call` and `worker_tool_invocation` describe the `pending_approval` status: the call is parked with `executed: false` and a `result.approvalId` to read with `approval_get`, nothing has reached the app, and the key must not be reused or changed to bypass review.
+
 ## [0.3.25] - 2026-11-06
 
 ### Changed
